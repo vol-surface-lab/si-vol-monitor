@@ -1,0 +1,37 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'">
+<title>工业硅 · 波动率监控 · 预览版</title><link rel="icon" type="image/svg+xml" href="favicon.svg"><link rel="stylesheet" href="si.css"><body>
+<header><div class="brand"><svg width="34" height="28" viewBox="0 0 34 28"><path d="M1 5 Q18 41 33 5 M1 13 Q18 32 33 2" fill="none" stroke="#48ddbd" stroke-width="2"/></svg>工业硅 <b>SI</b><span>波动率监控</span><em>预览版</em></div>
+<div id="source">正在读取样本…</div><div class="tools"><button id="help">关于预览版</button></div></header>
+<section id="stamp"><div id="time"></div><div id="state"></div></section>
+<main><div id="cards"></div>
+<section id="ivDesk" aria-label="IV 与 Skew 系数走势">
+<div class="ivControls">
+<div class="seg" id="zoom"><button data-value="15">15 秒</button><button data-value="60" class="sel">1 分钟</button><button data-value="300">5 分钟</button><button data-value="900">15 分钟</button><button data-value="3600">1 小时</button></div>
+</div>
+<article id="detail"><h2>ATM IV <b id="exact"></b><span id="moves"></span><span id="ivCount"></span></h2>
+<div class="focusPlot"><canvas id="atmline" aria-label="ATM IV 折线图"></canvas><div class="ivMarker" hidden></div></div>
+<div class="foot" id="atmfoot"></div></article>
+<div id="skews">
+<article><h2><span class="sideDot" style="color:#78aaff"></span>Put Skew 系数 <b id="putNow"></b><span class="ivWing" id="putWing"></span></h2><div class="focusPlot"><canvas id="putline" aria-label="25 Delta Put Skew 系数走势"></canvas><div class="ivMarker" hidden></div></div><div class="foot" id="putFoot"></div></article>
+<article><h2><span class="sideDot" style="color:#f4b861"></span>Call Skew 系数 <b id="callNow"></b><span class="ivWing" id="callWing"></span></h2><div class="focusPlot"><canvas id="callline" aria-label="25 Delta Call Skew 系数走势"></canvas><div class="ivMarker" hidden></div></div><div class="foot" id="callFoot"></div></article>
+</div></section>
+<section class="two"><article><h2>SSVI 微笑 <small>IV % · 行权价</small><div class="legend"><i style="color:#cad9ee">入模点</i><i>最新截面</i><i class="old">一小时前</i><i class="ring">一小时前的 25P · ATM · 25C</i></div></h2><canvas id="smile"></canvas><div class="foot" id="wings"></div></article>
+<article><h2>跨月曲面 <button id="switch">看数值表</button><div class="seg" id="surface"><button data-value="last" class="sel">最新</button><button data-value="hour">一小时前</button><button data-value="diff">变化</button></div></h2><canvas id="mesh"></canvas><div id="matrix" hidden></div><div class="foot" id="mfoot"></div></article></section>
+<nav><strong>盘中走势</strong><span id="sample"></span><div id="range" class="seg"><button data-value="300">5 分钟</button><button data-value="900">15 分钟</button><button data-value="3600" class="sel">1 小时</button></div></nav>
+<section id="plots"></section>
+<article id="evolution"><h2>一小时曲面变化 <small>主月 K / F · 每 5 秒取样 · 波动率点</small><div class="legend" id="scale"></div></h2>
+<canvas id="heat"></canvas><div class="foot" id="hfoot"></div></article>
+<section class="two extras"><article><h2>IV–ST 散点与回归 <small>完整 5 秒变化 · 最近 30 分钟</small></h2><canvas id="scatter"></canvas><div class="foot" id="reg"></div></article><article><h2>历史波动率锥 <small>日线 RV % · 5–95 分位</small></h2><canvas id="cone"></canvas><div class="foot" id="cfoot"></div></article></section>
+<footer id="info"></footer></main>
+<div id="tip" hidden></div><div id="band" hidden></div>
+<dialog id="doc"><button id="close">关闭</button><h1>关于预览版</h1>
+<p>这是一个盘中期权波动率监控面板的静态预览，用来展示界面和一部分图表。数据是工业硅期权一个交易日的历史样本（2026-08-03，主月 SI2609），停在当天收盘前最后一个截面。页面不连接行情，没有委托功能。</p>
+<p>完整版在本地运行，跟随实时行情，每 500 ms 更新一个截面：q 做滚动统计，Python 做曲面拟合。预览版只有前端页面和算好的序列，不含计算代码，也不含完整版的其余指标。</p>
+<h3>怎样读</h3>
+<p>首屏三幅图是 ATM IV 和两侧 25Δ 的 Skew，Skew = 该侧 25Δ IV / ATM IV − 1。只画当期拟合值，拟合不出来的截面留空，不插值也不沿用。时间窗从 15 秒到 1 小时，“全天”是 09:00–15:00 的全部 27,000 个截面。</p>
+<p>RR25 = Call₂₅ − Put₂₅，BF25 = (Call₂₅ + Put₂₅) / 2 − ATM。微笑图的实线是最新截面，虚线是一小时前；跨月曲面按相对位置 K/F 比较，可以拖动旋转，也可以切到数值表。</p>
+<p>IV–ST 是标的变化与 ATM IV 变化之间的滚动相关系数 ρ 和斜率 β，样本不足时留空。IV − RV 的两边先统一成同一个年化口径再相减，正值表示隐波高于过去窗口的实现波动率。</p>
+<p>全天视图的横轴只排交易时段：09:00–10:15、10:30–11:30、13:30–15:00，小节之间画虚线，线不跨休息相连。一个像素里有多个截面时画这一列的首、低、高、尾，尖峰不会被抽样漏掉。在图上拖动可以放大到任意一段，双击还原。</p>
+<p>仅作展示，不构成投资建议。</p>
+</dialog><script src="app.js"></script></body></html>
